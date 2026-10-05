@@ -816,8 +816,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         asLog("display layout changed: \(builtForLayout ?? "none") → \(current) — recreating screensaver windows")
-        dismissWindows(triggerLock: false)
+        replaceWindows()
+    }
+
+    /// Rebuild the saver windows for a new display layout, showing the new
+    /// windows before the old ones go. The app always has a window up, so it
+    /// stays the active app and the hardening stays on throughout.
+    ///
+    /// Until 2026-10-05 a rebuild closed the old windows first. For a moment the
+    /// app had no window, macOS made the next app active, and that deactivation
+    /// arrived after the new windows were up and hardened, so the focus-loss
+    /// observer locked the Mac although nobody had touched it. Rainy Day did
+    /// exactly that at 07:03 that day, when a display went to sleep under it.
+    /// The lock was not wrong: the other app really was in front of the saver,
+    /// with the keys. Not losing focus at all is the fix, not ignoring the loss.
+    ///
+    /// The camera keeps running: showWindows() points the frame sinks at the
+    /// new windows, and startCapture() does nothing while capture is on.
+    private func replaceWindows() {
+        let old = windows
+        windows.removeAll()
+        lockDismissInProgress = false
+        dismissHeldUnarmed = false
         showWindows()
+        // Each old window shows the cursor once, matching the hide it made in
+        // activate(); the new windows have hidden it again, so the count holds.
+        for win in old { win.deactivate() }
+        asLog("replaced \(old.count) screensaver window(s) with \(windows.count), the new ones shown first")
     }
 
     // MARK: - Live settings
