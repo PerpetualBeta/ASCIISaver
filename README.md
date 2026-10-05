@@ -76,7 +76,7 @@ To stop it activating for a while, choose **Suspend** from the same menu; the ic
 
 ### Multiple displays
 
-Each connected display gets its own fullscreen window, all fed from a single shared capture session — one camera, however many screens. Input on any of them dismisses all of them.
+Each connected display gets its own fullscreen window, all fed from a single shared capture session — one camera, however many screens. Input on any of them dismisses all of them. If a display is connected, disconnected, goes to sleep or changes resolution while the saver is up, the windows are rebuilt without the saver losing focus, so the change does not lock the Mac.
 
 ### Colour filters
 
@@ -145,7 +145,7 @@ This app looks at your camera, so it is worth being precise about what it does w
 - **It is also released the moment the screen locks**, however it was locked: by Lock Now, a hot corner, closing the lid or lock-on-dismiss. With lock-on-dismiss it stops sooner still, as you dismiss, before the lock screen appears. The same happens when the displays go to sleep. If the display layout changes while the Mac is locked, the saver is not rebuilt, so the camera does not come back on. There is no path by which frames are captured behind a lock screen.
 - **It does not start into a video call.** A call holds the display awake, and while anything does, ASCII Saver does not activate, so it never reaches for the camera the call is using. Nor does it start into a display that has gone dark.
 - **Nothing is recorded, written to disk, or transmitted.** Frames go from the capture callback to the renderer in memory and are overwritten by the next one. The single exception is the screenshot hotkey, which writes a PNG only when you press it.
-- **No telemetry.** No usage reporting, no analytics, and no network traffic beyond Sparkle's appcast fetch. Diagnostic logging is off unless you turn it on with `defaults write cc.jorviksoftware.ASCIISaver debugLogging -bool YES`, and writes only to `~/Library/Logs/ASCII Saver/`.
+- **No telemetry.** No usage reporting, no analytics, and no network traffic beyond Sparkle's appcast fetch. Diagnostic logging is off unless you turn it on with `defaults write cc.jorviksoftware.ASCIISaver debugLogging -bool YES`, and writes only to `~/Library/Logs/ASCII Saver/`, rotated at 4 MB.
 - **Person segmentation runs on-device**, via Apple's Vision framework, and only when the Silhouette filter is selected.
 
 ## Auto-update
